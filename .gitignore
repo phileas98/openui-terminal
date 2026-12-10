@@ -4,3 +4,4 @@ node_modules
 pins/
 .scratch/
 image-check.json
+autopilot.log

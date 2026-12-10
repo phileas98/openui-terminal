@@ -23,6 +23,8 @@ export interface ScrollViewProps {
   /** Pinned under the scrolling area and part of the same Tab order (a chat input). */
   footer?: ReactNode;
   handle?: Ref<ScrollHandle>;
+  /** Called with the element that just took the keyboard focus. */
+  onFocusNode?: (node: Renderable) => void;
 }
 
 /**
@@ -33,7 +35,7 @@ export interface ScrollViewProps {
  * - resyncs the whole screen once streaming ends (Windows ConPTY drops
  *   some partial updates).
  */
-export function ScrollView({ children, streaming = false, followStream = true, onUnhandledKey, footer, handle }: ScrollViewProps) {
+export function ScrollView({ children, streaming = false, followStream = true, onUnhandledKey, footer, handle, onFocusNode }: ScrollViewProps) {
   const renderer = useRenderer();
   const box = useRef<ScrollBoxRenderable | null>(null);
   const t = useTheme();
@@ -56,11 +58,12 @@ export function ScrollView({ children, streaming = false, followStream = true, o
   // Keep the focused element visible, when it lives inside the scrolling area
   // (a footer such as a chat input is always visible already).
   const reveal = useCallback((node: Renderable) => {
+    onFocusNode?.(node);
     const b = box.current;
     for (let n: Renderable | null = node; n; n = n.parent as Renderable | null) {
       if (n === b) return void b.scrollChildIntoView(node, { inset: 1 } as any);
     }
-  }, []);
+  }, [onFocusNode]);
 
   const onKey = useCallback(
     (key: KeyEvent) => {
@@ -101,6 +104,13 @@ export interface OpenUIViewProps extends RendererProps {
   followStream?: boolean;
   /** Keys the view did not use (no focused element handled them), for app shortcuts. */
   onUnhandledKey?: (key: KeyEvent) => void;
+}
+
+/** All the text drawn inside an element, e.g. a button's label or a field's value. */
+export function textOf(node: Renderable | null | undefined): string {
+  if (!node) return "";
+  const own = "plainText" in node ? String((node as { plainText: unknown }).plainText ?? "") : "";
+  return own + node.getChildren().map((c) => textOf(c as Renderable)).join(" ");
 }
 
 /** Drop-in terminal view for one OpenUI response: a Renderer inside a ScrollView. */

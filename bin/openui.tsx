@@ -5,6 +5,7 @@
  *   chat [--model m]       chat with Claude through your Claude subscription (Claude Code CLI)
  *        --claude-settings use the CLI exactly as configured (gateway, API key...)
  *        --no-files        do not let Claude read the files of the current folder
+ *        --autopilot <f>   play a scripted demo (see demo/autopilot.txt), for recording
  *   chat --api [--model m] chat through an OpenAI-compatible API
  *                          (OPENUI_BASE_URL or --base-url, OPENUI_API_KEY, OPENUI_MODEL)
  *   run <file.oui>         open a pinned interface (live queries keep refreshing)
@@ -12,8 +13,8 @@
  *
  * THEME=<name> picks a palette; otherwise it follows the terminal's light or dark background.
  */
-import { useState, type ReactNode } from "react";
-import { createCliRenderer } from "@opentui/core";
+import { createRef, useState, type ReactNode } from "react";
+import { createCliRenderer, type CliRenderer } from "@opentui/core";
 import { createRoot, useKeyboard } from "@opentui/react";
 import { openuiLibrary } from "@openuidev/react-ui/genui-lib";
 import {
@@ -25,6 +26,8 @@ import {
   loadPin,
   nextTheme,
   openAICompatible,
+  parseScript,
+  runAutopilot,
   setTheme,
   systemToolSpecs,
   systemTools,
@@ -32,6 +35,7 @@ import {
   toTerminal,
   useTheme,
   type ChatBackend,
+  type ChatController,
   type ThemeName,
 } from "../src";
 
@@ -65,7 +69,7 @@ function openUrl(url: string) {
 }
 
 /** Full-screen app with Ctrl+C to quit. */
-async function mount(app: (quit: () => void) => ReactNode) {
+async function mount(app: (quit: () => void) => ReactNode): Promise<CliRenderer> {
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
   if (process.env.THEME && process.env.THEME in themes) setTheme(process.env.THEME as ThemeName);
   else await autoTheme(renderer);
@@ -78,6 +82,7 @@ async function mount(app: (quit: () => void) => ReactNode) {
     return <>{app(quit)}</>;
   }
   createRoot(renderer).render(<Root />);
+  return renderer;
 }
 
 function chatBackend(): ChatBackend {
@@ -140,11 +145,35 @@ const [cmd, arg] = process.argv.slice(2);
 switch (cmd) {
   case "chat": {
     const backend = chatBackend();
-    await mount(() => (
+    const scriptFile = flag("autopilot");
+    // Read the script before taking over the screen, so a mistake prints plainly.
+    const script = scriptFile ? parseScript(await Bun.file(scriptFile).text().catch(() => fail(`Cannot read ${scriptFile}`))) : null;
+    const chat = createRef<ChatController>();
+    const renderer = await mount(() => (
       <box flexDirection="column" padding={1} height="100%">
-        <Chat backend={backend} library={library} toolProvider={systemTools} suggestions={SUGGESTIONS} openUrl={openUrl} />
+        <Chat backend={backend} library={library} toolProvider={systemTools} suggestions={SUGGESTIONS} openUrl={openUrl} controller={chat} />
       </box>
     ));
+    if (script) {
+      const c = () => chat.current!;
+      // Progress goes to a file: the screen belongs to the recording.
+      const logLines: string[] = [];
+      const log = (line: string) => {
+        logLines.push(`${new Date().toLocaleTimeString()}  ${line}`);
+        void Bun.write("autopilot.log", logLines.join("\n") + "\n");
+      };
+      runAutopilot(
+        script,
+        {
+          press: (bytes) => renderer.stdin.emit("data", Buffer.from(bytes)),
+          answers: () => c().answers(),
+          focusedText: () => c().focusedText(),
+          focusInput: () => c().focusInput(),
+          clear: () => c().clear(),
+        },
+        { log },
+      ).catch((err) => log(`stopped: ${err instanceof Error ? err.message : err} (the chat stays open, carry on by hand)`));
+    }
     break;
   }
   case "run": {

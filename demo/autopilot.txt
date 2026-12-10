@@ -1,0 +1,43 @@
+# openui-terminal demo, played by: bun run chat --autopilot demo/autopilot.txt
+# Start the screen recording, then run the command. Progress goes to autopilot.log.
+
+# Time to start recording.
+wait 4
+
+# 1. Live data: the dashboard builds itself while Claude streams, then keeps refreshing.
+say Show this machine's CPU and memory as a live dashboard: KPIs on top, a bar per CPU core, refreshing every 2 seconds
+wait 7
+
+# 2. A form that talks back to the model.
+clear
+say A form to book a meeting room with exactly these fields, in this order: a DatePicker for the date, a Select for the start time (09:00, 10:00, 11:00, 14:00, 15:00), an Input for the number of people, a RadioGroup for the projector (Yes, No), then a Book button that sends the form to you
+focus YYYY-MM-DD
+key right x3
+key enter
+key tab
+key enter
+key down x2
+key enter
+key tab
+type 4
+key tab
+key down
+focus Book
+key enter
+await
+wait 5
+
+# 3. Claude reads the code, then reviews it.
+clear
+say Review src/components/calendar.tsx: a short verdict, then tabs for strengths, risks and suggestions, with the fixes as diffs
+key pgup x6
+wait 2
+key pgdn x3
+wait 2
+key pgdn x3
+wait 3
+
+# 4. Video in the terminal.
+clear
+say Play this video: https://www.openui.com/homepage/agents/ikea-kallax.mp4
+wait 16

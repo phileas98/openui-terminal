@@ -85,6 +85,10 @@ flowchart LR
 - **Any OpenAI-compatible API** for public demos: `bun run chat --api` with `OPENUI_BASE_URL`, `OPENUI_API_KEY` and `OPENUI_MODEL` (Nebius, OpenRouter, OpenAI, a local server...).
 - **Actions are turns.** A `@ToAssistant` button or a submitted form becomes the next user message, in the same format as OpenUI's web chat, so a model behaves the same on both screens.
 
+## Record a demo hands-free
+
+`bun run chat --autopilot demo/autopilot.txt` plays a scripted session with the real model: it types each question like a person, waits for the answer, fills the form, scrolls. Start a screen recording first. The script is plain text (`say`, `key`, `type`, `focus <text>`, `await`, `wait`, `clear`), so a demo can be re-shot until it is right.
+
 ## Pin an answer
 
 Press `p` in the demo to save the current interface to `pins/`. `bun bin/openui.tsx run pins/<file>.oui` reopens it later, and its live queries keep refreshing: a dashboard you generated once becomes a tool you keep.

@@ -1,16 +1,27 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
-import type { KeyEvent } from "@opentui/core";
+import type { KeyEvent, Renderable } from "@opentui/core";
 import { Renderer, type ActionEvent } from "@openuidev/react-lang";
 import { editText, isPrintable } from "../edit";
 import { useFocusApi, useFocusable } from "../focus";
 import { useTheme } from "../theme";
-import { ScrollView, type ScrollHandle } from "../view";
+import { ScrollView, textOf, type ScrollHandle } from "../view";
 import type { ChatBackend } from "./backends";
 import { planAction, stripFence } from "./messages";
 
 type Turn =
   | { id: number; role: "user"; text: string; fromAction: boolean }
   | { id: number; role: "assistant"; text: string; activity: string[]; error?: string; done: boolean };
+
+/** Drive the chat from code: used by the demo autopilot. */
+export interface ChatController {
+  /** Answers finished so far (completed, stopped or failed). */
+  answers: () => number;
+  /** Text shown by the focused control. */
+  focusedText: () => string;
+  focusInput: () => void;
+  /** Empty the screen (the model keeps the conversation). */
+  clear: () => void;
+}
 
 export interface ChatProps {
   backend: ChatBackend;
@@ -23,6 +34,7 @@ export interface ChatProps {
   openUrl?: (url: string) => void;
   /** Keys nobody used (no field focused): app shortcuts. */
   onUnhandledKey?: (key: KeyEvent) => void;
+  controller?: Ref<ChatController>;
 }
 
 /**
@@ -31,7 +43,7 @@ export interface ChatProps {
  * the next turn, like OpenUI's web chat. Tab moves between the answers'
  * controls and the input; typing anywhere goes back to the input.
  */
-export function Chat({ backend, library, toolProvider, suggestions = [], openUrl, onUnhandledKey }: ChatProps) {
+export function Chat({ backend, library, toolProvider, suggestions = [], openUrl, onUnhandledKey, controller }: ChatProps) {
   const t = useTheme();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
@@ -39,6 +51,19 @@ export function Chat({ backend, library, toolProvider, suggestions = [], openUrl
   const nextId = useRef(0);
   const scroll = useRef<ScrollHandle>(null);
   const composer = useRef<ComposerHandle>(null);
+  const finished = useRef(0);
+  const focusedNode = useRef<Renderable | null>(null);
+  const rememberFocus = useCallback((node: Renderable) => void (focusedNode.current = node), []);
+  useImperativeHandle(
+    controller,
+    () => ({
+      answers: () => finished.current,
+      focusedText: () => textOf(focusedNode.current),
+      focusInput: () => composer.current?.focus(),
+      clear: () => setTurns([]),
+    }),
+    [],
+  );
 
   const patchLast = (fn: (a: Extract<Turn, { role: "assistant" }>) => Partial<Extract<Turn, { role: "assistant" }>>) =>
     setTurns((ts) => {
@@ -68,6 +93,7 @@ export function Chat({ backend, library, toolProvider, suggestions = [], openUrl
         if (!controller.signal.aborted) patchLast(() => ({ error: err instanceof Error ? err.message : String(err) }));
       } finally {
         patchLast(() => ({ done: true }));
+        finished.current++;
         abort.current = null;
         setBusy(false);
         composer.current?.focus();
@@ -100,6 +126,7 @@ export function Chat({ backend, library, toolProvider, suggestions = [], openUrl
       <text fg={t.faint}>{`${backend.label} · ${status}   ⏎ send · shift+tab answer controls · pgup/pgdn scroll · ctrl+c quit`}</text>
       <ScrollView
         handle={scroll}
+        onFocusNode={rememberFocus}
         streaming={busy}
         onUnhandledKey={unhandled}
         footer={<Composer handle={composer} busy={busy} onSubmit={(text) => void send(text, text, false)} onStop={() => abort.current?.abort()} onScroll={(by) => scroll.current?.scroll(by)} />}
