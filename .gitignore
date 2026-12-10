@@ -5,3 +5,4 @@ pins/
 .scratch/
 image-check.json
 autopilot.log
+*.tgz

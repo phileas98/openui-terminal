@@ -11,6 +11,12 @@
 Requires [Bun](https://bun.sh). For the chat: [Claude Code](https://claude.com/claude-code) signed in to your Claude account, or any OpenAI-compatible API.
 
 ```sh
+bunx openui-terminal chat   # nothing to clone: chat with Claude right away
+```
+
+Or from the source:
+
+```sh
 git clone https://github.com/phileas98/openui-terminal && cd openui-terminal
 bun install
 bun run chat          # chat with Claude, through your Claude subscription
