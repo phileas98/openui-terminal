@@ -27,7 +27,7 @@
     ".": "./src/index.ts"
   },
   "bin": {
-    "openui-terminal": "./bin/openui.tsx"
+    "openui-terminal": "bin/openui.js"
   },
   "files": [
     "src",
