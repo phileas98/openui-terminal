@@ -3,4 +3,16 @@ export { terminalComponents, type TerminalComponent, type RenderProps } from "./
 export { fallbackFor } from "./fallback";
 export { installDomAdapter } from "./dom";
 export { Markdown } from "./markdown";
-export { defaultTheme, setTheme, theme, type TerminalTheme } from "./theme";
+export { autoTheme, defaultTheme, nextTheme, setTheme, theme, themes, useTheme, type TerminalTheme, type ThemeName } from "./theme";
+export { repaint } from "./repaint";
+export { OpenUIView, ScrollView, type OpenUIViewProps, type ScrollViewProps, type ScrollHandle } from "./view";
+export { FocusProvider, useFocusApi, useFocusable, type FocusEntry } from "./focus";
+export { Diff, CommandBlock, TaskProgress, TaskStep, agentComponents, agentGroup, parsePatch } from "./components/agent";
+export { FileTree, JsonTree, LogTail, buildTree, levelOf } from "./components/inspect";
+export { Flowchart, FuzzyPicker, Live, Video, layoutFlow, fuzzy, powerComponents, powerGroup } from "./components/power";
+export { systemTools, systemToolSpecs } from "./tools";
+export { savePin, loadPin, listPins, pinName } from "./pin";
+export { TerminalImage, imageMode, type ImageMode } from "./image";
+export { VideoPlayer, useVideo, probeVideo, formatTime, hasBinary, type VideoInfo, type VideoState } from "./video";
+export { editText, isPrintable } from "./edit";
+export * from "./chat";

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { theme, toneColor } from "../theme";
+import { theme, toneColor, useTheme } from "../theme";
 import { asArray, cellWidth, isElement, pad, str } from "../util";
 import { DataOnly, type TerminalComponent } from "./types";
 
@@ -28,7 +28,7 @@ function truncate(text: string, width: number): string {
 }
 
 export const Table: TerminalComponent = ({ props, renderNode }) => {
-  const t = theme();
+  const t = useTheme();
   const cols = asArray<any>(props.columns)
     .filter((c) => c?.props)
     .map((c) => ({
@@ -123,10 +123,10 @@ export function iconGlyph(name: unknown): string {
   return ICONS[n] ?? ICONS[n.replace(/-(circle|2|square)$/, "")] ?? "●";
 }
 
-export const Icon: TerminalComponent = ({ props }) => <text fg={theme().accent}>{iconGlyph(props.name)}</text>;
+export const Icon: TerminalComponent = ({ props }) => <text fg={useTheme().accent}>{iconGlyph(props.name)}</text>;
 
 function Pill({ text, tone, icon }: { text: string; tone?: string; icon?: string }) {
-  const t = theme();
+  const t = useTheme();
   const toned = tone && tone !== "neutral";
   return (
     <text fg={t.text} flexShrink={0}>
@@ -155,7 +155,7 @@ interface EntityRow {
 }
 
 export const EntityList: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   const rows = asArray<EntityRow>(props.rows).filter(Boolean);
   const all = [props.header, ...rows, props.footer].filter(Boolean) as EntityRow[];
   const leftW = Math.max(0, ...all.map((r) => cellWidth(str(r.left))));
@@ -182,7 +182,7 @@ export const EntityList: TerminalComponent = ({ props }) => {
 };
 
 export const ListBlock: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   const items = asArray<any>(props.items).filter((it) => it?.props);
   const compact = props.size === "small";
   return (

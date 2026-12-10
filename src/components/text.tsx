@@ -1,10 +1,10 @@
 import { Markdown, inline } from "../markdown";
-import { theme, toneColor } from "../theme";
+import { theme, toneColor, useTheme } from "../theme";
 import { str } from "../util";
 import type { TerminalComponent } from "./types";
 
 export const TextContent: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   const size = props.size ?? "default";
   const text = str(props.text);
   if (size === "large-heavy" || size === "large") {
@@ -25,7 +25,7 @@ export const TextContent: TerminalComponent = ({ props }) => {
 };
 
 export const MarkDownRenderer: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   const body = <Markdown text={str(props.textMarkdown)} />;
   if (props.variant === "card") {
     return (
@@ -54,7 +54,7 @@ const TONE_GLYPH: Record<string, string> = {
 };
 
 function CalloutBox({ tone, title, description }: { tone: string; title: string; description: string }) {
-  const t = theme();
+  const t = useTheme();
   const color = toneColor(tone);
   return (
     <box flexDirection="row" border={["left"]} borderColor={color} paddingLeft={1}>
@@ -80,7 +80,7 @@ export const TextCallout: TerminalComponent = ({ props }) => (
 );
 
 export const CodeBlock: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   const lang = str(props.language);
   return (
     <box flexDirection="column" backgroundColor={t.sunk} paddingX={1}>
@@ -90,7 +90,7 @@ export const CodeBlock: TerminalComponent = ({ props }) => {
   );
 };
 
-export const Label: TerminalComponent = ({ props }) => <text fg={theme().muted}>{str(props.text)}</text>;
+export const Label: TerminalComponent = ({ props }) => <text fg={useTheme().muted}>{str(props.text)}</text>;
 
 function subtextColor(variant: string | undefined, subtext: string): string {
   const t = theme();
@@ -102,7 +102,7 @@ function subtextColor(variant: string | undefined, subtext: string): string {
 }
 
 function TextLine({ props, bold }: { props: Record<string, any>; bold: boolean }) {
-  const t = theme();
+  const t = useTheme();
   const value = str(props.value);
   const subtext = str(props.subtext);
   return (
@@ -117,14 +117,14 @@ export const Text: TerminalComponent = ({ props }) => <TextLine props={props} bo
 export const BoldText: TerminalComponent = ({ props }) => <TextLine props={props} bold />;
 
 function Trend({ trend }: { trend?: { direction?: string; value?: number } }) {
-  const t = theme();
+  const t = useTheme();
   if (!trend || trend.value == null) return null;
   const up = trend.direction !== "down";
   return <span fg={up ? t.success : t.danger}>{`  ${up ? "▲" : "▼"} ${Math.abs(Number(trend.value))}%`}</span>;
 }
 
 export const MetricIndicatorInline: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   return (
     <text fg={t.text}>
       <b>{str(props.value)}</b>
@@ -135,7 +135,7 @@ export const MetricIndicatorInline: TerminalComponent = ({ props }) => {
 };
 
 export const MetricIndicatorWithStrikethrough: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   return (
     <box flexDirection="column">
       <text fg={t.text}>

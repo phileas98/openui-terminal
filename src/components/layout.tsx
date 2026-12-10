@@ -1,4 +1,4 @@
-import { theme } from "../theme";
+import { theme, useTheme } from "../theme";
 import { alignFor, asArray, gapFor, justifyFor, str } from "../util";
 import { DataOnly, type TerminalComponent } from "./types";
 
@@ -19,7 +19,7 @@ export const Stack: TerminalComponent = ({ props, renderNode }) => {
 };
 
 export const Card: TerminalComponent = ({ props, renderNode }) => {
-  const t = theme();
+  const t = useTheme();
   const variant = props.variant ?? "card";
   const direction = props.direction === "row" ? "row" : "column";
   // Sunk cards are compact tiles (KPIs, notes): keep their lines together by default.
@@ -50,12 +50,12 @@ export const Card: TerminalComponent = ({ props, renderNode }) => {
 };
 
 export const CardHeader: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   const title = str(props.title);
   const subtitle = str(props.subtitle);
   if (!title && !subtitle) return null;
   return (
-    <box flexDirection="column">
+    <box flexDirection="column" flexShrink={0}>
       {title ? (
         <text fg={t.text}>
           <b>{title}</b>
@@ -67,9 +67,9 @@ export const CardHeader: TerminalComponent = ({ props }) => {
 };
 
 export const InlineHeader: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   return (
-    <box flexDirection="column">
+    <box flexDirection="column" flexShrink={0}>
       <text fg={t.accent}>
         <b>{str(props.heading)}</b>
       </text>
@@ -79,7 +79,7 @@ export const InlineHeader: TerminalComponent = ({ props }) => {
 };
 
 export const Separator: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   if (props.orientation === "vertical") {
     return <box width={1} border={["left"]} borderColor={t.border} alignSelf="stretch" />;
   }
@@ -87,7 +87,7 @@ export const Separator: TerminalComponent = ({ props }) => {
 };
 
 export const Steps: TerminalComponent = ({ props }) => {
-  const t = theme();
+  const t = useTheme();
   const items = asArray<any>(props.items).filter((it) => it?.props);
   return (
     <box flexDirection="column">

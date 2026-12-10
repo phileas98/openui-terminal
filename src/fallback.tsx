@@ -1,4 +1,4 @@
-import { theme } from "./theme";
+import { theme, useTheme } from "./theme";
 import { isElement, str } from "./util";
 import type { TerminalComponent } from "./components/types";
 
@@ -11,7 +11,7 @@ const TEXT_KEYS = ["title", "label", "text", "value", "heading", "name", "descri
  */
 export function fallbackFor(name: string): TerminalComponent {
   const Fallback: TerminalComponent = ({ props, renderNode }) => {
-    const t = theme();
+    const t = useTheme();
     const lines = TEXT_KEYS.map((k) => str(props?.[k])).filter(Boolean);
     const nested = Object.values(props ?? {}).filter(
       (v) => isElement(v) || (Array.isArray(v) && v.some(isElement)),

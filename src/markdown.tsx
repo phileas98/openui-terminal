@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { theme } from "./theme";
+import { theme, useTheme } from "./theme";
 
 /**
  * Minimal markdown for model text: headings, bullet and numbered lists,
@@ -33,7 +33,7 @@ export function inline(text: string, key = ""): ReactNode[] {
 }
 
 export function Markdown({ text, color }: { text: string; color?: string }) {
-  const t = theme();
+  const t = useTheme();
   const fg = color ?? t.text;
   const lines = text.replace(/\r/g, "").split("\n");
   const blocks: ReactNode[] = [];

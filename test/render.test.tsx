@@ -1,6 +1,8 @@
 import { act } from "react";
 import { describe, expect, test } from "bun:test";
 import { openuiLibrary } from "@openuidev/react-ui/genui-lib";
+import { z } from "zod";
+import { defineComponent } from "@openuidev/react-lang";
 import { coverage, toTerminal } from "../src";
 import { counter, deployReport, unknownComponent } from "../examples/samples";
 import { renderFrames } from "./harness";
@@ -64,10 +66,18 @@ describe("toTerminal(openuiLibrary)", () => {
     expect(JSON.stringify(r.actions[0])).toContain("Scale ap-south-1 to 9 pods");
   });
 
-  test("components without a terminal renderer degrade to readable content", async () => {
-    const { frames } = await renderFrames(library, unknownComponent, { width: 80, height: 12 });
+  test("custom components without a terminal renderer degrade to readable content", async () => {
+    const WeatherWidget = defineComponent({
+      name: "WeatherWidget",
+      description: "Current weather for a city",
+      props: z.object({ name: z.string(), title: z.string() }),
+      component: () => null,
+    });
+    const custom = toTerminal({ ...openuiLibrary, components: { ...openuiLibrary.components, WeatherWidget } });
+    const { frames } = await renderFrames(custom, unknownComponent, { width: 80, height: 12 });
     expect(frames[0]).toContain("still shows its content");
-    expect(frames[0]).toContain("RadarChart");
+    expect(frames[0]).toContain("WeatherWidget");
+    expect(frames[0]).toContain("31 °C, sunny");
   });
 
   test("coverage report", () => {
