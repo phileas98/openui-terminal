@@ -13,7 +13,7 @@ export { Flowchart, FuzzyPicker, Live, Video, layoutFlow, fuzzy, powerComponents
 export { systemTools, systemToolSpecs } from "./tools";
 export { savePin, loadPin, listPins, pinName } from "./pin";
 export { TerminalImage, imageMode, type ImageMode } from "./image";
-export { VideoPlayer, useVideo, probeVideo, formatTime, hasBinary, type VideoInfo, type VideoState } from "./video";
+export { VideoPlayer, useVideo, fitVideo, probeVideo, formatTime, hasBinary, type VideoInfo, type VideoState } from "./video";
 export { editText, isPrintable } from "./edit";
 export * from "./chat";
 export { KEYS, ScriptError, parseScript, runAutopilot, type AutopilotHost, type AutopilotOptions, type Step } from "./autopilot";

@@ -62,6 +62,19 @@ export interface VideoOptions {
   fps?: number;
   /** Widest frame to decode in sharp mode, in pixels. Default 960. */
   maxPixels?: number;
+  /** Tallest picture, in rows. Default: 60% of the terminal, so a portrait video still fits. */
+  maxRows?: number;
+}
+
+/**
+ * Picture size in cells, fitted in the width AND the height: a portrait video
+ * narrows instead of running off the bottom of the screen. A cell is about
+ * twice as tall as it is wide.
+ */
+export function fitVideo(video: { width: number; height: number }, maxCols: number, maxRows: number): { cols: number; rows: number } {
+  const cols = Math.max(4, Math.min(maxCols, Math.round((maxRows * 2 * video.width) / video.height)));
+  const rows = Math.max(3, Math.min(maxRows, Math.round((cols * video.height) / video.width / 2)));
+  return { cols, rows };
 }
 
 export type VideoState = "loading" | "playing" | "paused" | "ended" | "error";
@@ -79,7 +92,8 @@ export function useVideo(src: string, size: { cols: number }, opts: VideoOptions
   const shown = useRef<NativeImage[]>([]);
   const pos = useRef(0);
 
-  const rows = info ? Math.max(3, Math.round((size.cols * info.height) / info.width / 2)) : Math.max(3, Math.round(size.cols / 3.5));
+  const maxRows = opts.maxRows ?? Math.max(8, Math.floor((renderer?.height ?? 40) * 0.6));
+  const { cols, rows } = info ? fitVideo(info, size.cols, maxRows) : { cols: size.cols, rows: Math.max(3, Math.round(size.cols / 3.5)) };
 
   /**
    * Decode size, read when playback starts (not at first render): the terminal
@@ -90,7 +104,7 @@ export function useVideo(src: string, size: { cols: number }, opts: VideoOptions
     const caps = renderer?.capabilities;
     const sharp = imageMode() !== "blocks" && !!(caps?.sixel || caps?.kitty_graphics);
     const cellW = sharp && renderer?.resolution ? renderer.resolution.width / Math.max(1, renderer.width) : 1;
-    const w = Math.max(2, Math.min(sharp ? (opts.maxPixels ?? 960) : size.cols, Math.round(size.cols * cellW)) & ~1);
+    const w = Math.max(2, Math.min(sharp ? (opts.maxPixels ?? 960) : cols, Math.round(cols * cellW)) & ~1);
     const h = Math.max(2, Math.round((w * info!.height) / info!.width) & ~1);
     return { w, h, fps: opts.fps ?? (sharp ? 15 : 20) };
   };
@@ -188,7 +202,7 @@ export function useVideo(src: string, size: { cols: number }, opts: VideoOptions
       }
     }, 50);
     return () => clearInterval(id);
-  }, [info, size.cols]);
+  }, [info, cols]);
 
   return {
     info,
@@ -197,6 +211,7 @@ export function useVideo(src: string, size: { cols: number }, opts: VideoOptions
     state,
     position,
     rows,
+    cols,
     muted,
     play: () => (state === "ended" ? start(0) : start(pos.current)),
     pause: () => {
@@ -252,7 +267,7 @@ function FilePlayer({ src, title, width, ...opts }: VideoPlayerProps) {
       ) : null}
       <box width={width} height={v.rows} backgroundColor="#000000" justifyContent="center" alignItems="center">
         {v.frame ? (
-          <image source={v.frame} fit="fit" protocol={imageMode()} width={width} height={v.rows} />
+          <image source={v.frame} fit="fit" protocol={imageMode()} width={v.cols} height={v.rows} />
         ) : (
           <text fg={t.faint}>{v.state === "error" ? `▣ cannot play: ${v.error ?? "unknown error"}` : "◌ loading video…"}</text>
         )}

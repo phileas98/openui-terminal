@@ -2,10 +2,18 @@ import { join } from "node:path";
 import { act } from "react";
 import { describe, expect, test } from "bun:test";
 import { testRender } from "@opentui/react/test-utils";
-import { FocusProvider, VideoPlayer, formatTime, hasBinary, probeVideo } from "../src";
+import { FocusProvider, VideoPlayer, fitVideo, formatTime, hasBinary, probeVideo } from "../src";
 
 const CLIP = join(import.meta.dir, "fixtures", "clip.mp4");
 const wait = (ms: number) => act(async () => void (await new Promise((r) => setTimeout(r, ms))));
+
+describe("video size", () => {
+  test("a portrait video fits the screen height, a wide one the width", () => {
+    // OpenUI's KALLAX clip is 1100x1200: on a 110-column, 24-row budget it narrows.
+    expect(fitVideo({ width: 1100, height: 1200 }, 110, 24)).toEqual({ cols: 44, rows: 24 });
+    expect(fitVideo({ width: 1280, height: 720 }, 80, 30)).toEqual({ cols: 80, rows: 23 });
+  });
+});
 
 describe.if(await hasBinary("ffmpeg"))("video player", () => {
   test("probe and time format", async () => {
